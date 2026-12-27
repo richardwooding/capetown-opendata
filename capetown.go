@@ -26,9 +26,11 @@ import (
 	arcgis "github.com/richardwooding/go-arcgis"
 )
 
-// The City publishes the ODP_SPLIT services from two ArcGIS servers. The open
-// data hub links to esapqa, which also carries ODP_SPLIT_9 as a feature service
-// and ODP_SPLIT_13; citymaps has neither. Record counts differ on some layers.
+// The City publishes the ODP_SPLIT services from two ArcGIS servers, with the
+// same layer IDs. The open data hub links to esapqa, the only one of the two
+// that carries ODP_SPLIT_7, ODP_SPLIT_9 and ODP_SPLIT_13 as feature services:
+// citymaps publishes 7 and 9 as map services only and lacks 13 (checked
+// 2026-12-27). Record counts differ on some layers.
 const (
 	FolderESAPQA   = "https://esapqa.capetown.gov.za/agsext/rest/services/Theme_Based"
 	FolderCityMaps = "https://citymaps.capetown.gov.za/agsext/rest/services/Theme_Based"
