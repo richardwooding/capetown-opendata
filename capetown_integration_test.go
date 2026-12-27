@@ -14,6 +14,7 @@ package capetown_test
 import (
 	"context"
 	"errors"
+	"net/http"
 	"os"
 	"testing"
 	"time"
@@ -35,6 +36,25 @@ const liveTimeout = 60 * time.Second
 // field, an HTTP 4xx) surfaces as a deterministic error rather than a transient
 // one, so it is not retried — see retry and isTransient.
 const liveAttempts = 3
+
+// TestLiveServerReachability probes both City servers first, so a red drift
+// check caused by an outage says so before the per-dataset failures.
+func TestLiveServerReachability(t *testing.T) {
+	hc := &http.Client{Timeout: liveTimeout}
+	for name, folder := range map[string]string{"esapqa": capetown.FolderESAPQA, "citymaps": capetown.FolderCityMaps} {
+		resp, err := hc.Get(folder + "?f=json")
+		if err != nil {
+			t.Errorf("%s is unreachable: %v", name, err)
+			continue
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Errorf("%s is down: %s; failures below on its services are an outage, not drift", name, resp.Status)
+			continue
+		}
+		t.Logf("%s is up", name)
+	}
+}
 
 // datasets is every pre-built dataset locator, keyed by a readable name.
 func datasets() map[string]capetown.Query {
